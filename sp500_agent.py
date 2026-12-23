@@ -86,7 +86,6 @@ def send_telegram(message: str) -> None:
     )
     resp.raise_for_status()
 
-
 def main() -> None:
     ticker, latest_close, ma_50 = get_market_data()
     pct_diff = ((latest_close - ma_50) / ma_50) * 100.0
@@ -103,10 +102,6 @@ def main() -> None:
             f"50-Day MA: {ma_50:.2f} ({pct_diff:+.2f}%)\n\n"
             f"{ai_note}"
         )
-        send_telegram(alert_text)
-        print("Telegram alert sent.")
-    else:
-        print("Market is at or above 50-day MA. No alert sent.")
         send_telegram(alert_text)
         print("Telegram alert sent.")
     else:
