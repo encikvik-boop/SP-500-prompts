@@ -1,0 +1,22 @@
+name: S&P 500 AI Agent
+
+on:
+  schedule:
+    # Runs Mon-Fri at 21:30 UTC (after US market close; ~05:30 SGT next day)
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch: # Allows manual testing anytime
+
+jobs:
+  check-market:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install yfinance requests google-genai
+      - run: python sp500_agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
