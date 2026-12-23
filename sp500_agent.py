@@ -64,7 +64,7 @@ def generate_summary(ticker: str, latest_close: float, ma_50: float, pct_diff: f
         f"for retail investors covering risk context and what to watch next."
     )
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
     )
     return (response.text or "").strip()
