@@ -1,6 +1,8 @@
 import math
 import os
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import requests
 import yfinance as yf
 from google import genai
@@ -88,17 +90,23 @@ def send_telegram(message: str) -> None:
 def main() -> None:
     ticker, latest_close, ma_50 = get_market_data()
     pct_diff = ((latest_close - ma_50) / ma_50) * 100.0
+    timestamp_sgt = datetime.now(ZoneInfo("Asia/Singapore")).strftime("%d %b %Y, %H:%M SGT")
 
-    print(f"{ticker} Close: {latest_close:.2f} | 50-Day MA: {ma_50:.2f} ({pct_diff:+.2f}%)")
+    print(f"[{timestamp_sgt}] {ticker} Close: {latest_close:.2f} | 50-Day MA: {ma_50:.2f} ({pct_diff:+.2f}%)")
 
     if latest_close < ma_50:
         ai_note = generate_summary(ticker, latest_close, ma_50, pct_diff)
         alert_text = (
             f"S&P 500 Alert ({ticker} < 50-Day MA)\n"
+            f"Time: {timestamp_sgt}\n"
             f"Close: {latest_close:.2f}\n"
             f"50-Day MA: {ma_50:.2f} ({pct_diff:+.2f}%)\n\n"
             f"{ai_note}"
         )
+        send_telegram(alert_text)
+        print("Telegram alert sent.")
+    else:
+        print("Market is at or above 50-day MA. No alert sent.")
         send_telegram(alert_text)
         print("Telegram alert sent.")
     else:
